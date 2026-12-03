@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Exam Hall | Chemistry & Mathematics CBT</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Exam Hall home">
+      <span class="brand-mark" aria-hidden="true">E</span>
+      <span>Exam Hall <small>JAMB · WAEC practice</small></span>
+    </a>
+    <span class="topbar-note">Chemistry + Mathematics</span>
+  </header>
+
+  <main class="page">
+    <section id="setup-screen" class="panel setup-panel">
+      <div class="eyebrow">Computer-based practice</div>
+      <h1>Ready when you are.</h1>
+      <p class="intro">Take a timed, mixed-format practice exam. Every attempt draws a fresh set of 40 Chemistry and 40 Mathematics questions from your question bank.</p>
+
+      <div class="exam-facts">
+        <div><strong>1:20</strong><span>Time limit</span></div>
+        <div><strong>80</strong><span>Questions per attempt</span></div>
+        <div><strong>40 + 40</strong><span>Chemistry + Mathematics</span></div>
+      </div>
+
+      <div class="bank-card">
+        <div>
+          <strong>Question bank</strong>
+          <p id="bank-status" aria-live="polite">Loading questions.csv…</p>
+        </div>
+        <label class="button button-secondary file-button">
+          Load / replace CSV
+          <input id="csv-input" type="file" accept=".csv,text/csv">
+        </label>
+      </div>
+      <p class="small-note">Your bank needs at least 40 questions in each subject. You can edit <code>questions.csv</code> and load it again at any time.</p>
+      <div id="setup-error" class="error-message" role="alert" hidden></div>
+      <button id="start-button" class="button button-primary start-button" disabled>Start examination</button>
+      <p class="fine-print">Your timer starts as soon as you begin. Answers are marked when you submit.</p>
+    </section>
+
+    <section id="exam-screen" class="exam-screen" hidden>
+      <div class="exam-toolbar">
+        <div>
+          <div class="eyebrow">Practice examination</div>
+          <div id="exam-subject" class="subject-label"></div>
+        </div>
+        <div id="timer" class="timer" role="timer" aria-label="Time remaining">80:00</div>
+      </div>
+      <div class="progress-row">
+        <span id="question-count"></span>
+        <span id="answered-count"></span>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progress-bar"></div></div>
+      <article id="question-card" class="panel question-card"></article>
+      <nav class="question-navigation" aria-label="Question navigation">
+        <button id="previous-button" class="button button-secondary">Previous</button>
+        <div class="nav-right">
+          <button id="next-button" class="button button-secondary">Next</button>
+          <button id="submit-button" class="button button-primary">Submit exam</button>
+        </div>
+      </nav>
+    </section>
+
+    <section id="results-screen" class="results-screen" hidden>
+      <div class="panel results-heading">
+        <div class="eyebrow">Attempt complete</div>
+        <h1 id="results-title">Your results</h1>
+        <p id="results-summary"></p>
+        <div id="score-breakdown" class="score-breakdown"></div>
+        <button id="new-exam-button" class="button button-primary">Start another exam</button>
+      </div>
+      <div class="review-heading">
+        <h2>Review your answers</h2>
+        <p>Explanations and video resources are shown for questions you missed.</p>
+      </div>
+      <div id="review-list" class="review-list"></div>
+    </section>
+  </main>
+  <footer class="footer">Practice makes progress. Check the mark scheme and show your working when studying theory questions.</footer>
+</body>
+</html>
