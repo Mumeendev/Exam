@@ -6,7 +6,7 @@ const REQUIRED_HEADERS = [
   "answer", "explanation", "video_url"
 ];
 const EXAM_SIZE = 60;
-const DURATION_SECONDS = 40 * 60;
+const DURATION_SECONDS = 60 * 60;
 const QUESTION_MIX = { objective: 40, theory: 20 };
 const SUBJECT = "Physics";
 

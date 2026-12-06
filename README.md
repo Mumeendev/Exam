@@ -6,7 +6,7 @@ A no-dependency browser-based Physics practice exam for WAEC- and JAMB-style rev
 
 Open `index.html` in a browser and choose `question.csv` with **Load / replace CSV**, or serve this folder from a local web server so the app loads the bank automatically.
 
-Each attempt contains 60 shuffled questions (40 objective and 20 theory) selected from a bank of 2,560 questions, with a 40-minute timer. The question topics are Sound waves, AC circuits, Motion, Gravitational field, Electric field, Magnetic field, and Projectiles. Submit to see your score and review explanations for missed questions. Explanations are included in the CSV and work offline; live AI-generated responses require an external AI service and credentials, which this static app does not configure.
+Each attempt contains 60 shuffled questions (40 objective and 20 theory) selected from a bank of 2,560 questions, with a 60-minute timer. The question topics are Sound waves, AC circuits, Motion, Gravitational field, Electric field, Magnetic field, and Projectiles. Submit to see your score and review explanations for missed questions. Explanations are included in the CSV and work offline; live AI-generated responses require an external AI service and credentials, which this static app does not configure.
 
 ## Update the question bank
 
