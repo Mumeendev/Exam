@@ -1,29 +1,27 @@
-# Exam Hall CBT
+# Physics Exam Hall
 
-A no-dependency browser practice exam for Chemistry and Mathematics.
+A no-dependency browser-based Physics practice exam for WAEC- and JAMB-style revision.
 
 ## Run it
 
-Open `index.html` in a browser and choose `questions.csv` with **Load / replace CSV**. Alternatively, serve this folder from a local web server; the app will load `questions.csv` automatically. The browser needs internet access to open YouTube video resources.
+Open `index.html` in a browser and choose `question.csv` with **Load / replace CSV**, or serve this folder from a local web server so the app loads the bank automatically.
 
-Each attempt randomly selects 40 Chemistry and 40 Mathematics questions, shuffles their order, and starts an 80-minute timer. Submit to see the score and review missed questions.
+Each attempt contains 60 shuffled questions (40 objective and 20 theory) selected from a bank of 2,560 questions, with a 40-minute timer. The question topics are Sound waves, AC circuits, Motion, Gravitational field, Electric field, Magnetic field, and Projectiles. Submit to see your score and review explanations for missed questions. Explanations are included in the CSV and work offline; live AI-generated responses require an external AI service and credentials, which this static app does not configure.
 
 ## Update the question bank
 
-Edit `questions.csv` in a spreadsheet or text editor, then load the updated file in the app. Keep the header row and use a unique `id` for each question. Add commas and quotation marks using standard CSV quoting.
-
-Required columns:
+Edit `question.csv` in a spreadsheet or text editor, then load the updated file. Keep the header row and use a unique `id` for each question. Add commas and quotation marks using standard CSV quoting.
 
 | Column | Values |
 | --- | --- |
 | `id` | Unique question identifier |
-| `subject` | `Chemistry` or `Mathematics` |
-| `topic` | Topic label shown with the question |
+| `subject` | `Physics` |
+| `topic` | Physics topic shown with the question |
 | `type` | `objective` or `theory` |
 | `question` | Question text |
-| `option_a`–`option_d` | Four choices for objective questions; leave blank for theory |
-| `answer` | Correct option letter (`A`–`D`) for objective; accepted short answer for theory |
-| `explanation` | Shown when the answer is missed |
-| `video_url` | Optional HTTPS video URL; YouTube links are embedded in review. If blank, the app offers a YouTube search for that question |
+| `option_a`–`option_d` | Four choices for objective questions; blank for theory |
+| `answer` | Correct option letter (`A`–`D`) for objective; required marking keywords for theory |
+| `explanation` | Worked explanation shown for missed answers |
+| `video_url` | Optional HTTPS video URL |
 
-For theory answers, separate accepted alternatives with `|` (for example, `12|twelve`). Theory marking matches a concise answer against those alternatives.
+For theory answers, separate required marking keywords with `;`. Separate acceptable alternative keyword sets with `|`. For example, `force;opposite direction` requires both ideas to appear in the response.

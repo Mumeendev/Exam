@@ -5,9 +5,10 @@ const REQUIRED_HEADERS = [
   "option_a", "option_b", "option_c", "option_d",
   "answer", "explanation", "video_url"
 ];
-const EXAM_SIZE = 40;
-const DURATION_SECONDS = 80 * 60;
-const SUBJECTS = ["Chemistry", "Mathematics"];
+const EXAM_SIZE = 60;
+const DURATION_SECONDS = 40 * 60;
+const QUESTION_MIX = { objective: 40, theory: 20 };
+const SUBJECT = "Physics";
 
 const state = {
   bank: [],
@@ -77,7 +78,7 @@ function parseCsv(text) {
     if (!record.id || !record.subject || !record.topic || !record.question || !record.answer) {
       throw new Error(`Row ${line} is missing an id, subject, topic, question, or answer.`);
     }
-    if (!["Chemistry", "Mathematics"].includes(record.subject)) {
+    if (record.subject !== SUBJECT) {
       throw new Error(`Row ${line} has an unsupported subject: ${record.subject}.`);
     }
     record.type = record.type.toLowerCase();
@@ -100,14 +101,14 @@ function updateBank(bank, source) {
     ids.add(question.id);
   }
   state.bank = bank;
-  try { localStorage.setItem("exam-hall-question-bank", JSON.stringify(bank)); } catch (error) {
+  try { localStorage.setItem("physics-exam-question-bank-v2", JSON.stringify(bank)); } catch (error) {
     console.warn("The question bank could not be saved in this browser.", error);
   }
-  const counts = Object.fromEntries(SUBJECTS.map((subject) => [
-    subject, bank.filter((question) => question.subject === subject).length
+  const counts = Object.fromEntries(Object.keys(QUESTION_MIX).map((type) => [
+    type, bank.filter((question) => question.type === type).length
   ]));
-  bankStatus.textContent = `${bank.length} questions loaded from ${source} · Chemistry ${counts.Chemistry} · Mathematics ${counts.Mathematics}`;
-  startButton.disabled = SUBJECTS.some((subject) => counts[subject] < EXAM_SIZE);
+  bankStatus.textContent = `${bank.length} Physics questions loaded from ${source} · ${counts.objective} objective · ${counts.theory} theory`;
+  startButton.disabled = Object.entries(QUESTION_MIX).some(([type, count]) => counts[type] < count);
   setupError.hidden = true;
 }
 
@@ -127,10 +128,10 @@ function shuffle(items) {
 }
 
 function drawExam() {
-  const selected = SUBJECTS.flatMap((subject) => {
-    const pool = state.bank.filter((question) => question.subject === subject);
-    if (pool.length < EXAM_SIZE) throw new Error(`${subject} needs at least ${EXAM_SIZE} questions.`);
-    return shuffle(pool).slice(0, EXAM_SIZE);
+  const selected = Object.entries(QUESTION_MIX).flatMap(([type, count]) => {
+    const pool = state.bank.filter((question) => question.type === type);
+    if (pool.length < count) throw new Error(`Physics needs at least ${count} ${type} questions.`);
+    return shuffle(pool).slice(0, count);
   });
   return shuffle(selected);
 }
@@ -219,13 +220,16 @@ function updateAnsweredCount() {
 }
 
 function normalizeAnswer(value) {
-  return value.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,;]+$/, "");
+  return value.toLowerCase().replace(/=/g, " equals ").replace(/\s+/g, " ").trim().replace(/[.,;]+$/, "");
 }
 
 function isCorrect(question, answer) {
   if (!answer) return false;
   if (question.type === "objective") return answer.toUpperCase() === question.answer;
-  return question.answer.split("|").some((accepted) => normalizeAnswer(answer) === normalizeAnswer(accepted));
+  const response = normalizeAnswer(answer);
+  return question.answer.split("|").some((alternative) =>
+    alternative.split(";").every((keyword) => response.includes(normalizeAnswer(keyword)))
+  );
 }
 
 function youtubeEmbedUrl(url) {
@@ -267,19 +271,17 @@ function videoMarkup(question) {
 }
 
 function renderResults(timedOut) {
-  const correctBySubject = Object.fromEntries(SUBJECTS.map((subject) => [
-    subject, state.exam.reduce((count, question, index) =>
-      count + (question.subject === subject && isCorrect(question, state.answers[index]) ? 1 : 0), 0)
-  ]));
-  const totalCorrect = Object.values(correctBySubject).reduce((sum, count) => sum + count, 0);
+  const totalCorrect = state.exam.reduce((count, question, index) =>
+    count + (isCorrect(question, state.answers[index]) ? 1 : 0), 0);
   const missed = state.exam.filter((question, index) => !isCorrect(question, state.answers[index]));
 
   document.getElementById("results-title").textContent = timedOut ? "Time is up" : "Your results";
   document.getElementById("results-summary").textContent =
     `You scored ${totalCorrect} out of ${state.exam.length}. ${missed.length} question${missed.length === 1 ? "" : "s"} to review.`;
-  document.getElementById("score-breakdown").innerHTML = SUBJECTS.map((subject) => {
-    const count = state.exam.filter((question) => question.subject === subject).length;
-    return `<div class="score-chip">${subject}: ${correctBySubject[subject]} / ${count}</div>`;
+  document.getElementById("score-breakdown").innerHTML = Object.entries(QUESTION_MIX).map(([type, count]) => {
+    const correct = state.exam.reduce((total, question, index) =>
+      total + (question.type === type && isCorrect(question, state.answers[index]) ? 1 : 0), 0);
+    return `<div class="score-chip">${type}: ${correct} / ${count}</div>`;
   }).join("");
   const review = state.exam.map((question, index) => {
     const correct = isCorrect(question, state.answers[index]);
@@ -290,11 +292,11 @@ function renderResults(timedOut) {
       : "Not answered";
     const correctAnswer = question.type === "objective"
       ? `${question.answer}. ${question[`option_${question.answer.toLowerCase()}`]}`
-      : question.answer.split("|").join(" / ");
+      : question.answer.split("|").map((alternative) => alternative.split(";").join(", ")).join(" / ");
     const feedback = correct ? "" : `<div class="explanation"><strong>Explanation:</strong> ${escapeHtml(question.explanation || "Review the correct answer and the relevant topic.")}</div>${videoMarkup(question)}`;
     return `<article class="review-card ${correct ? "is-correct" : ""}"><div class="question-meta"><span class="tag">${escapeHtml(question.subject)}</span><span class="tag ${question.type === "theory" ? "theory" : ""}">${escapeHtml(question.type)}</span><span>${escapeHtml(question.topic)}</span><strong>${correct ? "Correct" : "Review"}</strong></div><h3>${index + 1}. ${escapeHtml(question.question)}</h3><div class="review-answer"><span><strong>Your answer:</strong> ${escapeHtml(userAnswer)}</span><span><strong>Answer:</strong> ${escapeHtml(correctAnswer)}</span></div>${feedback}</article>`;
   }).join("");
-  document.getElementById("review-list").innerHTML = missed.length ? review : '<div class="no-misses">Excellent work — you answered all 80 questions correctly.</div>';
+  document.getElementById("review-list").innerHTML = missed.length ? review : '<div class="no-misses">Excellent work — you answered all 60 questions correctly.</div>';
   examScreen.hidden = true;
   resultsScreen.hidden = false;
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -347,12 +349,12 @@ document.getElementById("new-exam-button").addEventListener("click", () => {
 
 async function loadDefaultBank() {
   try {
-    const response = await fetch("questions.csv");
-    if (!response.ok) throw new Error("questions.csv could not be fetched.");
-    updateBank(parseCsv(await response.text()), "questions.csv");
+    const response = await fetch("question.csv");
+    if (!response.ok) throw new Error("question.csv could not be fetched.");
+    updateBank(parseCsv(await response.text()), "question.csv");
   } catch (error) {
     try {
-      const saved = localStorage.getItem("exam-hall-question-bank");
+      const saved = localStorage.getItem("physics-exam-question-bank-v2");
       if (saved) {
         updateBank(JSON.parse(saved), "saved browser bank");
         return;
@@ -360,7 +362,7 @@ async function loadDefaultBank() {
     } catch (storageError) {
       console.warn("The saved question bank could not be loaded.", storageError);
     }
-    bankStatus.textContent = "Choose questions.csv to load your question bank.";
+    bankStatus.textContent = "Choose question.csv to load your question bank.";
   }
 }
 
